@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:cloudhub="http://www.mulesoft.org/schema/mule/cloudhub" xmlns:logger="http://www.mulesoft.org/schema/mule/logger"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:sftp="http://www.mulesoft.org/schema/mule/sftp" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/sftp http://www.mulesoft.org/schema/mule/sftp/current/mule-sftp.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/logger http://www.mulesoft.org/schema/mule/logger/current/mule-logger.xsd
+http://www.mulesoft.org/schema/mule/cloudhub http://www.mulesoft.org/schema/mule/cloudhub/current/mule-cloudhub.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="4b7e3e68-d7d8-48a2-b195-8df5b13065c2" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+ 	<sftp:config name="SFTP_Config_SEESG" doc:name="SFTP Config" doc:id="4a6f9404-7a80-4df6-bbaa-13ed600b6cbf" >
+		<sftp:connection host="${SE_SFTP_DETAILS.host}" username="${SE_SFTP_DETAILS.user}" identityFile="${SE_SFTP_DETAILS.sftpKeyPath}" workingDir="${SE_SFTP_DETAILS.basepath}" connectionTimeoutUnit="MINUTES" connectionTimeout="1" responseTimeoutUnit="MINUTES" responseTimeout="1" port="${SE_SFTP_DETAILS.port}">
+		</sftp:connection>
+	</sftp:config> 
+	<sftp:config name="SFTP_Config_AVEVA_Governance" doc:name="SFTP Config" doc:id="4b472213-6bd4-4761-b11f-91cf2287a100" >
+		<sftp:connection host="${AVEVA_SFTP_DETAILS_GOVERNANCE.host}" username="${AVEVA_SFTP_DETAILS_GOVERNANCE.user}" password='${AVEVA_SFTP_DETAILS_GOVERNANCE.password}' workingDir="${AVEVA_SFTP_DETAILS_GOVERNANCE.basepath}" port="${AVEVA_SFTP_DETAILS_GOVERNANCE.port}"/>
+	</sftp:config>
+	<sftp:config name="SFTP_Config_AVEVA_Environmental" doc:name="SFTP Config" doc:id="8cb77dd3-7de5-4b8c-b1c1-03d8c06eb9f9" >
+		<sftp:connection host="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.host}" username="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.user}" password='${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.password}' workingDir="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.basepath}" port="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.port}"/>
+	</sftp:config>
+	<sftp:config name="SFTP_Config_AVEVA_Social" doc:name="SFTP Config" doc:id="d03dded5-930f-4394-bac2-506633507828" >
+		<sftp:connection host="${AVEVA_SFTP_DETAILS_SOCIAL.host}" username="${AVEVA_SFTP_DETAILS_SOCIAL.user}" password='${AVEVA_SFTP_DETAILS_SOCIAL.password}' workingDir="${AVEVA_SFTP_DETAILS_SOCIAL.basepath}" port="${AVEVA_SFTP_DETAILS_SOCIAL.port}"/>
+	</sftp:config>
+	<configuration-properties doc:name="Configuration properties" doc:id="3218289b-49de-46a4-86fa-b9210dd8d471" file="api\aveva-seesg-datasync-papi.yaml" />
+	<logger:config name="Logger_Config" doc:name="Logger Config" doc:id="6295a119-3c5d-4c2b-b5f0-086750e85781" loggerSwitch="On" />
+	<cloudhub:config name="CloudHub_Config" doc:name="CloudHub Config" doc:id="4aaf35e3-b55c-4c79-99b7-48d353634619" >
+		<cloudhub:connection username="${aveva.cloudhub.username}" password="${aveva.cloudhub.password}" environment="${aveva.cloudhub.environmentId}" />
+	</cloudhub:config>
+	<flow name="aveva-seesg-datasync-papiFlow" doc:id="bf2bc880-1816-48ff-a4b7-c686c1cbdd2b" >
+		<scheduler doc:name="AVEVA-SE-DATALAKE-SYNC-Scheduler " doc:id="60f36a73-2230-4ec1-81f0-95e27fd11e28" >
+			<scheduling-strategy >
+				<cron expression="*  * 4 * * ?" />
+			</scheduling-strategy>
+		</scheduler>
+		<ee:transform doc:name="Add Logging Variables" doc:id="36a6a20b-f333-4f0d-9804-4db2ba671a09">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="correlationId"><![CDATA[correlationId]]></ee:set-variable>
+				<ee:set-variable variableName="origin"><![CDATA["AVEVA SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="destination"><![CDATA["SE DataLake SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="flowName"><![CDATA["Governance Flow"]]></ee:set-variable>
+				<ee:set-variable variableName="messageId"><![CDATA[uuid()]]></ee:set-variable>
+				<ee:set-variable variableName="requestId"><![CDATA[uuid()]]></ee:set-variable>
+				<ee:set-variable variableName="remoteIP"><![CDATA["Unknown"]]></ee:set-variable>
+				<ee:set-variable variableName="operation"><![CDATA["SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="integrationName"><![CDATA["AVEVA - SE DataLake CSRD data Sync"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger:logevent doc:name="Log Event" doc:id="9c7a5414-52e7-42a9-af2a-f16999838cfc" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Governance Flow Started!!!" />
+		<try doc:name="Try" doc:id="60691dd1-0cc9-444c-8e3b-ddd78d8d9bb8" >
+			<flow-ref doc:name="Call Governance flow" doc:id="81077b35-7ca8-4832-a7e7-70abd6d87058" name="aveva-seesg-datasync-papi-Governance-flow" />
+			<logger:logevent doc:name="Log Event" doc:id="2dc638ea-c56a-4eda-b618-92aabafa97ac" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Governance Flow Ended!!!" />
+			<error-handler >
+				<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="3299ea6b-6372-4a01-88ad-1fbba0d97971" >
+					<logger:logevent doc:name="Log Event" doc:id="95046330-a345-4b85-99e7-f2b80004fb6c" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Governance Flow Errored Out!!!" />
+					<async doc:name="Async" doc:id="e5d87f5d-f6ef-47ec-a13e-5120d5c36d90" >
+						<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="ac60e538-14a4-4fd9-8e03-5623056263b9" config-ref="CloudHub_Config" priority="INFO" >
+							<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error while processing Governance flow"]]]></cloudhub:message>
+						</cloudhub:create-notification>
+					</async>
+				</on-error-continue>
+			</error-handler>
+		</try>
+		<ee:transform doc:name="Add Logging Variables" doc:id="a3450062-4b8a-4302-ad52-117e7563dfc7">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="correlationId"><![CDATA[correlationId]]></ee:set-variable>
+				<ee:set-variable variableName="origin"><![CDATA["AVEVA SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="destination"><![CDATA["SE DataLake SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="flowName"><![CDATA["Environmental Flow"]]></ee:set-variable>
+				<ee:set-variable variableName="messageId"><![CDATA[uuid()]]></ee:set-variable>
+				<ee:set-variable variableName="requestId"><![CDATA[uuid()]]></ee:set-variable>
+				<ee:set-variable variableName="remoteIP"><![CDATA["Unknown"]]></ee:set-variable>
+				<ee:set-variable variableName="operation"><![CDATA["SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="integrationName"><![CDATA["AVEVA - SE DataLake CSRD data Sync"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger:logevent doc:name="Log Event" doc:id="14180aee-3716-4a6d-aa23-d0a2303d647b" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Environmental Flow Started!!!" />
+		<try doc:name="Try" doc:id="438f89f8-5444-4326-b399-6459977acea1" >
+			<flow-ref doc:name="Call Environmental flow" doc:id="e952387f-ac20-4cf1-b720-ce10a8379676" name="aveva-seesg-datasync-papi-Environmental-flow" />
+			<logger:logevent doc:name="Log Event" doc:id="bae1a1ef-bd09-46eb-83cc-293e48b71f4f" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Environmental Flow Ended!!!" />
+			<error-handler >
+				<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="1693c217-116a-4d0d-94bf-bcb8f1927cb0" >
+					<logger:logevent doc:name="Log Event" doc:id="bf6718e3-564c-4620-a0ce-9d2d49a1b7f0" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Environmental Flow Errored Out!!!" />
+					<async doc:name="Async" doc:id="420a18a9-7736-46a8-b061-8864f946f2d7" >
+						<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="082e94ea-3f55-4095-a992-a0f57ff945e5" config-ref="CloudHub_Config" priority="INFO" >
+							<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error while processing Environmental flow"]]]></cloudhub:message>
+						</cloudhub:create-notification>
+					</async>
+				</on-error-continue>
+			</error-handler>
+		</try>
+		<ee:transform doc:name="Add Logging Variables" doc:id="c9d01a08-fd65-4d8e-98fc-18c853ad3bab">
+			<ee:message />
+			<ee:variables>
+				<ee:set-variable variableName="correlationId"><![CDATA[correlationId]]></ee:set-variable>
+				<ee:set-variable variableName="origin"><![CDATA["AVEVA SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="destination"><![CDATA["SE DataLake SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="flowName"><![CDATA["Social Flow"]]></ee:set-variable>
+				<ee:set-variable variableName="messageId"><![CDATA[uuid()]]></ee:set-variable>
+				<ee:set-variable variableName="requestId"><![CDATA[uuid()]]></ee:set-variable>
+				<ee:set-variable variableName="remoteIP"><![CDATA["Unknown"]]></ee:set-variable>
+				<ee:set-variable variableName="operation"><![CDATA["SFTP"]]></ee:set-variable>
+				<ee:set-variable variableName="integrationName"><![CDATA["AVEVA - SE DataLake CSRD data Sync"]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger:logevent doc:name="Log Event" doc:id="e64fea9d-45e6-4bac-825b-c25fa26cec9d" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Social Flow Started!!!" />
+		<try doc:name="Try" doc:id="e537af74-f35c-4efe-8d43-044321cf64f2" >
+			<flow-ref doc:name="Call Social flow" doc:id="aa5c9c59-8984-4cd0-b326-0aaff1a4061b" name="aveva-seesg-datasync-papi-Social-flow" />
+			<logger:logevent doc:name="Log Event" doc:id="bcd3ecf7-6440-416e-b1e3-e5bd799cf8d8" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Social Flow Ended!!!" />
+			<error-handler >
+				<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="7eaae767-154e-4d63-84d0-ee6462c823d0" >
+					<logger:logevent doc:name="Log Event" doc:id="e32809ca-4315-4462-94f5-cbfc736a3d1c" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Social Flow Errored Out!!!" />
+					<async doc:name="Async" doc:id="f62036ed-c101-46fa-a076-f916cdb32296" >
+						<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="0f99c499-3673-49a5-a496-eb71f832a265" config-ref="CloudHub_Config" priority="INFO" >
+							<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error while processing Social flow"]]]></cloudhub:message>
+						</cloudhub:create-notification>
+					</async>
+				</on-error-continue>
+			</error-handler>
+		</try>
+	</flow>
+	<flow name="aveva-seesg-datasync-papi-Governance-flow" doc:id="97cf89d2-e879-495d-a336-8334cce70a69" >
+		<try doc:name="Try" doc:id="012b6477-de3e-4ef7-a63e-9de623efba28" >
+			<until-successful maxRetries="3" doc:name="Until Successful" doc:id="c5f35aba-c586-4dae-91a0-2fab6de11230" millisBetweenRetries="20000">
+			<sftp:list doc:name="List CSRD file on Aveva SFTP" doc:id="bd14b2f0-9af0-4a21-9fae-935fd55c8779" config-ref="SFTP_Config_AVEVA_Governance" directoryPath="${AVEVA_SFTP_DETAILS_GOVERNANCE.inputPath}" recursive="true">
+				<sftp:matcher directories="EXCLUDE" symLinks="EXCLUDE" />
+			</sftp:list>
+		</until-successful>
+			<error-handler >
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="b5482b49-dfe3-465d-8af9-1ebeb842cc65" >
+					<logger:logevent doc:name="Log Event" doc:id="86f35b40-6727-449e-8de9-57b731e2f83f" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Governance Flow Errored Out - Error connecting AVEVA SFTP" />
+					<async doc:name="Async" doc:id="ae8d8bf8-1438-40b1-9475-8a4924a01a5f" >
+						<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="963b50ff-ec1c-4776-8fd4-78ff7eb994ae" config-ref="CloudHub_Config" priority="INFO" >
+							<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error Connecting AVEVA Governance SFTP"]]]></cloudhub:message>
+						</cloudhub:create-notification>
+					</async>
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<foreach doc:name="For Each" doc:id="db0c4593-c2fc-4436-8fd5-e349ee53d08c" >
+			<ee:transform doc:name="File Attributes" doc:id="201d6ecb-aefe-4ddf-820e-a39679e525bf" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="fileName" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.name]]></ee:set-variable>
+					<ee:set-variable variableName="filePath" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.path]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<try doc:name="Try" doc:id="b6925aec-1830-4aea-ab35-1117d8d7bbe0" >
+				<until-successful maxRetries="3" doc:name="Until Successful" doc:id="023e85bf-b93a-4d67-9f83-7ad2cd824bd9" millisBetweenRetries="20000" >
+					<sftp:read doc:name="Read" doc:id="be43ed6b-17b4-4d3a-a92d-f426559b15b1" config-ref="SFTP_Config_AVEVA_Governance" path="#[vars.filePath]" />
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="5dfd67f2-59b8-47b7-93b3-33be13081ec7" message='#["===================== " ++ vars.fileName ++ " file is fetched from AVEVA SFTP!!!========================================="]' />
+				<until-successful maxRetries="3" doc:name="Until Successful1" doc:id="623d7c6b-a3e4-4fe5-93c9-21d91e70aaa5" millisBetweenRetries="20000" >
+					<sftp:write doc:name="Write" doc:id="4705a8db-eb4f-419c-8732-75b62da103a2" config-ref="SFTP_Config_SEESG" path="#[p('SE_SFTP_DETAILS.inputPath') ++ vars.fileName]" />
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="fc31aadd-0abc-4c24-a7a9-c5be7ea06959" message='#["===================== " ++ vars.fileName ++ " file is transferred to SE SFTP!!!====================================="]' />
+				<until-successful maxRetries="3" doc:name="Until Successful2" doc:id="34d8e16f-29a8-4827-bc66-14a8fad87f53" millisBetweenRetries="20000" >
+					<sftp:move doc:name="Move" doc:id="d246a1e2-5a82-4039-aeb1-a46702716447" config-ref="SFTP_Config_AVEVA_Governance" sourcePath="#[vars.filePath]" targetPath="${AVEVA_SFTP_DETAILS_GOVERNANCE.archivePath}" overwrite="true"/>
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="ef18b434-7b05-4ba5-a01b-42b331893872" message='#["===================== " ++ vars.fileName ++ " file is Archived after processing!!!====================================="]' />
+				<error-handler >
+					<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="7e017b97-5e94-4b99-b063-bdc46b6a58fd" >
+						<until-successful maxRetries="3" doc:name="Until Successful" doc:id="d7e9347d-454e-49e5-812d-8a4fd8e5c73e" millisBetweenRetries="20000" >
+							<sftp:move doc:name="Move" doc:id="64a86dba-2fee-4257-aa1b-eda008418878" config-ref="SFTP_Config_AVEVA_Governance" sourcePath="#[vars.filePath]" targetPath="${AVEVA_SFTP_DETAILS_GOVERNANCE.errorPath}" overwrite="true"/>
+						</until-successful>
+						<logger level="INFO" doc:name="Logger" doc:id="d8e21efd-5b24-4e36-941a-e1a89f70a0d4" message='#["===================== " ++ vars.fileName ++ " file is moved to Error folder!!!======================================="]' />
+						<async doc:name="Async" doc:id="760f7fb9-927b-4481-94fe-51062af96fbe" >
+							<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="30e54928-487b-419d-850a-07e80e8af524" config-ref="CloudHub_Config" priority="INFO" >
+								<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error Processing Governance file " ++ vars.fileName]]]></cloudhub:message>
+							</cloudhub:create-notification>
+						</async>
+					</on-error-continue>
+				</error-handler>
+			</try>
+		</foreach>
+	</flow>
+	<flow name="aveva-seesg-datasync-papi-Environmental-flow" doc:id="ca0db9a1-b93c-4692-a20c-4ffd82921718" >
+		<try doc:name="Try" doc:id="eccff0e1-ec7c-4862-88f0-1ed1163740fe" >
+			<until-successful maxRetries="3" doc:name="Until Successful" doc:id="71ff828f-3704-4d68-8ed2-c65e7f747a95" millisBetweenRetries="20000">
+			<sftp:list doc:name="List CSRD file on Aveva SFTP" doc:id="138830bf-fb99-4a08-877d-010be7010967" config-ref="SFTP_Config_AVEVA_Environmental" directoryPath="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.inputPath}" recursive="true">
+				<sftp:matcher directories="EXCLUDE" symLinks="EXCLUDE" />
+			</sftp:list>
+		</until-successful>
+			<error-handler >
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="6d778644-a7ec-471b-bc6b-34c4a99a3d03" >
+					<logger:logevent doc:name="Log Event" doc:id="09c20d9b-34e8-4d35-b6ea-eee4e888dc12" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Environmental Flow Errored Out - Error connecting AVEVA SFTP" />
+					<async doc:name="Async" doc:id="3e6e425c-0b7b-459f-9bbd-61e6c093060b" >
+						<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="c12ec180-63e7-4452-8fa4-aed91966e77f" config-ref="CloudHub_Config" priority="INFO" >
+							<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error Connecting AVEVA Environmental SFTP"]]]></cloudhub:message>
+						</cloudhub:create-notification>
+					</async>
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<foreach doc:name="For Each" doc:id="8be25c1e-9202-4ec7-84fc-688cb5b0f1bf" >
+			<ee:transform doc:name="File Attributes" doc:id="7d7cab73-1c34-465d-a374-fa70f2bcf872" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="fileName" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.name]]></ee:set-variable>
+					<ee:set-variable variableName="filePath" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.path]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<try doc:name="Try" doc:id="64f525d4-961d-4ed3-a68a-02c5dce81794" >
+				<until-successful maxRetries="3" doc:name="Until Successful" doc:id="fa1e5ebf-de60-411a-beb3-c76cb56f3621" millisBetweenRetries="20000" >
+					<sftp:read doc:name="Read" doc:id="d30a461d-7cd5-4e38-a0dd-c1791134bd8b" config-ref="SFTP_Config_AVEVA_Environmental" path="#[vars.filePath]" />
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="5a9c22c2-5a1f-41f5-b2d6-173c5960925e" message='#["===================== " ++ vars.fileName ++ " file is fetched from AVEVA SFTP!!!============================="]' />
+				<until-successful maxRetries="3" doc:name="Until Successful1" doc:id="75d3c8aa-ceab-42db-af4b-cc3426de6c28" millisBetweenRetries="20000" >
+					<sftp:write doc:name="Write" doc:id="11d46860-ac55-4dd9-bc59-ebb6a6620730" config-ref="SFTP_Config_SEESG" path="#[p('SE_SFTP_DETAILS.inputPath') ++ vars.fileName]"/>
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="e5ee0707-ff55-4637-ad45-0733b4581163" message='#["===================== " ++ vars.fileName ++ " file is transferred to SE SFTP!!!====================================="]' />
+				<until-successful maxRetries="3" doc:name="Until Successful2" doc:id="95233559-a53b-4bd7-a762-3e11fdb46714" millisBetweenRetries="20000" >
+					<sftp:move doc:name="Move" doc:id="d9f339f5-4e08-44a0-a6bc-688ce9a0f15e" config-ref="SFTP_Config_AVEVA_Environmental" sourcePath="#[vars.filePath]" targetPath="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.archivePath}" overwrite="true"/>
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="73d80ae1-e153-4a02-ae49-e2e8d8964d6d" message='#["===================== " ++ vars.fileName ++ " file is Archived after processing!!!===================================="]' />
+				<error-handler >
+					<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="8705dd2e-d372-4268-9b7d-38738a28818a" >
+						<until-successful maxRetries="3" doc:name="Until Successful" doc:id="02ff8ca1-a64e-4e26-8d97-1586c60daae4" millisBetweenRetries="20000" >
+							<sftp:move doc:name="Move" doc:id="ef3f1998-ad80-4481-939c-ed179476f6ce" config-ref="SFTP_Config_AVEVA_Environmental" sourcePath="#[vars.filePath]" targetPath="${AVEVA_SFTP_DETAILS_ENVIRONMENTAL.errorPath}" overwrite="true"/>
+						</until-successful>
+						<logger level="INFO" doc:name="Logger" doc:id="217bf943-daf6-4783-8647-81c5d68dc074" message='#["===================== " ++ vars.fileName ++ " file is moved to Error folder!!!======================================="]' />
+						<async doc:name="Async" doc:id="55c432df-33ea-4e0c-8bc6-c475075997c4" >
+							<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="5e0d93c6-dd44-4a26-b32f-e34fbb1d20d3" config-ref="CloudHub_Config" priority="INFO" >
+								<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error Processing Environmental file " ++ vars.fileName]]]></cloudhub:message>
+							</cloudhub:create-notification>
+						</async>
+					</on-error-continue>
+				</error-handler>
+			</try>
+		</foreach>
+	</flow>
+	<flow name="aveva-seesg-datasync-papi-Social-flow" doc:id="9e9e08fa-e22d-423f-97f8-cefbcd5e6417" >
+		<try doc:name="Try" doc:id="c7b670f2-2e37-4560-aa46-c543e0196571" >
+			<until-successful maxRetries="3" doc:name="Until Successful" doc:id="c1863583-f5a6-4461-96c7-e20d0c53b958" millisBetweenRetries="20000">
+			<sftp:list doc:name="List CSRD file on Aveva SFTP" doc:id="af4d81df-5cf0-43a7-baf9-46eaddf3c557" config-ref="SFTP_Config_AVEVA_Social" directoryPath="${AVEVA_SFTP_DETAILS_SOCIAL.inputPath}" recursive="true">
+				<sftp:matcher directories="EXCLUDE" symLinks="EXCLUDE" />
+			</sftp:list>
+		</until-successful>
+			<error-handler >
+				<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="ee2baa36-803c-4e24-a23f-f22da334881f" >
+					<logger:logevent doc:name="Log Event" doc:id="3f0b9dc1-efb5-4e9e-aadb-5339871fcbb8" config-ref="Logger_Config" logPayload="On" timestamp="#[now()]" xRequestId="#[vars.requestId]" xMessageId="#[vars.messageId]" xCorrelationId="#[vars.correlationId]" applicationName="#[p('api.name')]" category="#[p('api.category')]" businessProcessName="#[p('api.businessName')]" flowName="#[vars.flowName]" sourceApplication="#[vars.origin]" destinationApplication="#[vars.destination]" payload="Social Flow Errored Out - Error connecting AVEVA SFTP" />
+					<async doc:name="Async" doc:id="33a75a2c-eeaa-4a72-a473-6ebd1f221069" >
+						<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="2bf44656-38a2-47df-a836-60a993d7c66f" config-ref="CloudHub_Config" priority="INFO" >
+							<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error Connecting AVEVA Social SFTP"]]]></cloudhub:message>
+						</cloudhub:create-notification>
+					</async>
+				</on-error-propagate>
+			</error-handler>
+		</try>
+		<foreach doc:name="For Each" doc:id="f090c0f9-91ed-4b93-a917-762fe02a43c8" >
+			<ee:transform doc:name="File Attributes" doc:id="1f39b854-574c-483d-aa5a-f806ced6cf34" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable variableName="fileName" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.name]]></ee:set-variable>
+					<ee:set-variable variableName="filePath" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.path]]></ee:set-variable>
+				</ee:variables>
+			</ee:transform>
+			<try doc:name="Try" doc:id="49c0fc71-58ea-42ce-8793-8af17a178726">
+				<until-successful maxRetries="3" doc:name="Until Successful" doc:id="1869124c-19df-4771-82ce-51a006aac18b" millisBetweenRetries="20000">
+					<sftp:read doc:name="Read" doc:id="7e81aabe-dd19-4562-90b5-31749ed46a57" config-ref="SFTP_Config_AVEVA_Social" path="#[vars.filePath]" />
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="94bd69fe-cff5-488e-9acc-effa3d2fb5d2" message='#["===================== " ++ vars.fileName ++ " file is fetched from AVEVA SFTP!!! ========================"]' />
+				<until-successful maxRetries="3" doc:name="Until Successful1" doc:id="9c2af3bd-86c5-494e-93fe-7eb9d05eb71c" millisBetweenRetries="20000">
+					<sftp:write doc:name="Write" doc:id="1defaf4d-8349-4c6e-9c11-dcb27892e465" config-ref="SFTP_Config_SEESG" path="#[p('SE_SFTP_DETAILS.inputPath') ++ vars.fileName]" />
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="9b45bcee-2aba-4f3c-bf0e-45d1ab8e6279" message='#["===================== " ++ vars.fileName ++ " file is transferred to SE SFTP!!!============================="]' />
+				<until-successful maxRetries="3" doc:name="Until Successful2" doc:id="4bfe039a-a18c-4c64-bcaa-106e9d892a68" millisBetweenRetries="20000">
+					<sftp:move doc:name="Move" doc:id="d1045e84-9d66-4d6a-b3af-d56e11f7025d" config-ref="SFTP_Config_AVEVA_Social" sourcePath="#[vars.filePath]" targetPath="${AVEVA_SFTP_DETAILS_SOCIAL.archivePath}" overwrite="true"/>
+				</until-successful>
+				<logger level="INFO" doc:name="Logger" doc:id="82c34a2c-7fa1-4638-aca6-262d6876a6b0" message='#["===================== " ++ vars.fileName ++ " file is Archived after processing!!!==========================="]' />
+				<error-handler>
+					<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="275078d1-ec8f-4aa5-b17a-e0963306a162">
+						<until-successful maxRetries="3" doc:name="Until Successful" doc:id="5afa491d-7f7d-4653-a9d1-d65bd1810d6e" millisBetweenRetries="20000">
+							<sftp:move doc:name="Move" doc:id="0850f2f2-383f-4759-829b-c32c9765b0dd" config-ref="SFTP_Config_AVEVA_Social" sourcePath="#[vars.filePath]" targetPath="${AVEVA_SFTP_DETAILS_SOCIAL.errorPath}" overwrite="true"/>
+						</until-successful>
+						<logger level="INFO" doc:name="Logger" doc:id="7bf29b1e-005e-4720-9557-789b26386bb8" message='#["===================== " ++ vars.fileName ++ " file is moved to Error folder!!!=============================="]' />
+						<async doc:name="Async" doc:id="c0525541-7ccf-4292-9db6-8fc6ceac2929" >
+							<cloudhub:create-notification domain="${aveva.cloudhub.domainName}" doc:name="Error Notification" doc:id="4878a74c-a959-41c8-9020-9176977cd248" config-ref="CloudHub_Config" priority="INFO" >
+								<cloudhub:message ><![CDATA[#[%dw 2.0
+output text/plain
+---
+"AVEVA-SE DataLake CSRD Data Sync Integration - Error Processing Social file " ++ vars.fileName]]]></cloudhub:message>
+							</cloudhub:create-notification>
+						</async>
+					</on-error-continue>
+				</error-handler>
+			</try>
+		</foreach>
+	</flow>
+</mule>

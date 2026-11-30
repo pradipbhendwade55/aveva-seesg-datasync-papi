@@ -1,0 +1,4 @@
+%dw 2.0
+
+type auto_ca0db9a1_b93c_4692_a20c_4ffd82921718_Output_Payload = Null
+

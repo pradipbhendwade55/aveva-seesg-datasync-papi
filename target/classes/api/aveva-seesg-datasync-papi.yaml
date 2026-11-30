@@ -1,0 +1,65 @@
+api:
+  name: "aveva-seesg-datasync-papi"
+  origin: "AVEVA SFTP"
+  destination: "SE DataLake SFTP"
+  logger: "On"
+  category: "STANDARD"
+  businessName: "AVEVA - SE DataLake CSRD data Sync"
+  host: "internal-api.aveva.com"
+  port: "443"
+  maxRetries: "3"
+  frequency: "180000"
+  
+aveva:
+  cloudhub:
+   domainName: "aveva-uat-seesg-datasync-papi"
+   username: "admin-nonprod-anypoint-aveva"
+   password: "?[%N2%uctkM.wUuH!"
+   environmentId: "96125b24-fc10-461b-9673-985536ea36c3"
+
+AVEVA_SFTP_DETAILS_SOCIAL:
+  basepath: "/"
+  host: "securetransfer.aveva.com"
+  port: "22"
+  user: "euwitsftpprodsa01.meerasocial"
+  password: "Ayz0JzM5pgfEncUr+8t8CMFe9oRU/+BJ"
+  inputPath: "/NONPROD/Input/"
+  archivePath: "/NONPROD/Archive/"
+  errorPath: "/NONPROD/Error/"
+  
+AVEVA_SFTP_DETAILS_ENVIRONMENTAL:
+  basepath: "/"
+  host: "securetransfer.aveva.com"
+  port: "22"
+  user: "euwitsftpprodsa01.rachaelenvironment"
+  password: "h4iVHBzAwF+TD1Mtm/8hWiqClf/otiQB"
+  inputPath: "/NONPROD/Input/"
+  archivePath: "/NONPROD/Archive/"
+  errorPath: "/NONPROD/Error/"
+  
+AVEVA_SFTP_DETAILS_GOVERNANCE:
+  basepath: "/"
+  host: "securetransfer.aveva.com"
+  port: "22"
+  user: "euwitsftpprodsa01.rachaelgovernance"
+  password: "uDViATl7UdfZVEpDkootuFzL7pYDsb+7"
+  inputPath: "/NONPROD/Input/"
+  archivePath: "/NONPROD/Archive/"
+  errorPath: "/NONPROD/Error/"    
+
+SE_SFTP_DETAILS:
+  basepath: "/"
+  host: "ft0004.se.com"
+  port: "22"
+  user: "SRVFT00040001"
+  sftpKeyPath: "sftpKey/SEESGsftpPrivateKeySSH.ppk"
+  inputPath: "/SRVFT00040001/"
+  #PROD details
+  #host: "ft0005.se.com"
+  #port: "22"
+  #user: "SRVFT00050001"
+  #sftpKeyPath: "sftpKey/SEESGsftpPrivateKeySSHProd.ppk"
+  #inputPath: "/SRVFT00050001/"
+  
+  
+  

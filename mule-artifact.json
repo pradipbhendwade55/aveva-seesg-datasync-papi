@@ -1,0 +1,10 @@
+{
+  "minMuleVersion": "4.4.0",
+  "secureProperties":[
+  "SE_SFTP_DETAILS.host",
+  "SE_SFTP_DETAILS.user",
+  "SE_SFTP_DETAILS.sftpKeyPath",
+  "aveva.cloudhub.username",
+  "aveva.cloudhub.password"
+  ]
+}
